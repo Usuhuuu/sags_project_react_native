@@ -72,14 +72,15 @@ const ContractorBooking = () => {
   );
 
   const bookings = useMemo(() => {
+    const returnData = data?.pages[0];
+    if (!returnData?.ok || !returnData?.success) return [];
+
     const map = new Map<string, ContractorBookingType>();
 
-    for (const page of data?.pages ?? []) {
-      for (const item of page.contractorData?.book ?? []) {
-        if (!item._id) continue;
+    for (const item of returnData?.contractorData?.book ?? []) {
+      if (!item._id) continue;
 
-        map.set(item._id, item);
-      }
+      map.set(item._id, item);
     }
 
     let values = Array.from(map.values());

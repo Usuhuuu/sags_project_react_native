@@ -114,7 +114,8 @@ const OrderScreen = () => {
   );
 
   const bookingData = useMemo<OrderDataTypes>(() => {
-    if (!data?.success || !Array.isArray(data.bookingData)) {
+    const returnData = data?.pages[0];
+    if (!returnData?.ok || !Array.isArray(returnData.bookingData)) {
       return {
         today_upcoming: [],
         history: [],
@@ -124,7 +125,7 @@ const OrderScreen = () => {
     const seen = new Set<string>();
     const unique: Return_Type[] = [];
 
-    for (const item of data.bookingData) {
+    for (const item of returnData.bookingData) {
       if (seen.has(item._id)) continue;
 
       seen.add(item._id);

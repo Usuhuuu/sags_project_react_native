@@ -26,12 +26,15 @@ type ImageType = {
 };
 
 const Inner_Zaal_Review = () => {
+  const { zaalId: sport_hall_id, transactionId } = useLocalSearchParams<{
+    zaalId: string;
+    transactionId: string;
+  }>();
   const { colors: Colors } = useTheme();
   const styles = createStyles(Colors);
   const [rating, setRating] = useState<number>(0);
   const [imageUrl, setImageUrl] = useState<ImageType[]>([]);
   const [text, setText] = useState<string>("");
-  const sport_hall_id = useLocalSearchParams().zaalId as string;
 
   const { getSpecificHall } = useHallInfo();
   const zaal_data = getSpecificHall(sport_hall_id);
@@ -95,6 +98,7 @@ const Inner_Zaal_Review = () => {
         {
           message: text,
           user_given_stars: rating,
+          transactionId,
           image: imageKeys.length > 0 ? imageKeys : null,
         },
       );

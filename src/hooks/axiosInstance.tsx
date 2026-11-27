@@ -62,10 +62,14 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    console.log(originalRequest.url);
     if (
       error.response &&
-      error.response.status == 401 &&
-      error.response.data.success == false &&
+      error.response.status === 401 &&
+      error.response.data.ok === false &&
+      error.response.data?.code === "TOKEN_EXPIRED" &&
+      !originalRequest.url?.includes("/auth/refresh") &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true;

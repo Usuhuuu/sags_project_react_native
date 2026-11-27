@@ -290,6 +290,7 @@ const TransactionPage = () => {
 
         const checkoutUrl = session?.checkout_url ?? session?.url ?? null;
         paymentIntentId = session?.payment_intent ?? null;
+        console.log(paymentIntentId);
         if (!paymentIntentId) {
           setWaiting(false);
           showToast({
@@ -390,7 +391,18 @@ const TransactionPage = () => {
         // stop polling right away and let them re-tap the book button to pay
         // again.
         let outcome: "paid" | "failed" | "timeout" = "timeout";
-        if (checkoutUrl) {
+        if (session?.mock) {
+          // Mock mode: complete the fake payment through your development API.
+          setWaitingText("Simulating payment…");
+
+          try {
+            await axiosInstance.post(`/auth/payment/${paymentIntentId}`);
+            outcome = "paid";
+          } catch (error) {
+            console.log("Mock payment completion failed", error);
+            outcome = "failed";
+          }
+        } else if (checkoutUrl) {
           let maxPolls = 15;
           try {
             let browserResult: "cancel" | "error" | "success" = "error";

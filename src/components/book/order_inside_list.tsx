@@ -5,7 +5,6 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
   withTiming,
 } from "react-native-reanimated";
 import {
@@ -18,6 +17,7 @@ import {
 import { format, differenceInSeconds } from "date-fns";
 import { showToast } from "@/utils/toast";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 
 import { Return_Type } from "@/types/book_type";
 import axiosInstance from "@/hooks/axiosInstance";
@@ -74,6 +74,8 @@ type CountdownResult = {
   seconds: number;
   secondsLeft: number;
 };
+
+const REVIEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
 /* -------------------------------------------------------------------------- */
 /*                              PROGRESS BAR                                  */
@@ -189,53 +191,6 @@ function useCountdown(expireAt?: string | Date): CountdownResult {
     [secondsLeft],
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                  SHIMMER                                   */
-/* -------------------------------------------------------------------------- */
-
-const Shimmer = React.memo(
-  ({
-    width,
-    height,
-    radius = 6,
-  }: {
-    width: number;
-    height: number;
-    radius?: number;
-  }) => {
-    const shimmer = useSharedValue(0);
-
-    useEffect(() => {
-      shimmer.value = withRepeat(
-        withTiming(1, {
-          duration: 1000,
-          easing: Easing.inOut(Easing.cubic),
-        }),
-        -1,
-        true,
-      );
-    }, [shimmer]);
-
-    const animatedStyle = useAnimatedStyle(() => ({
-      opacity: interpolate(shimmer.value, [0, 1], [0.3, 0.7]),
-    }));
-
-    return (
-      <Animated.View
-        style={[
-          {
-            width,
-            height,
-            borderRadius: radius,
-            backgroundColor: "#e0e0e0",
-          },
-          animatedStyle,
-        ]}
-      />
-    );
-  },
-);
 
 /* -------------------------------------------------------------------------- */
 /*                         TIMER / AMOUNT PILL                                */
@@ -615,6 +570,22 @@ function createStyles(c: TC, theme: "light" | "dark") {
       fontWeight: "500",
     },
 
+    reviewBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      padding: 13,
+      borderRadius: 10,
+      backgroundColor: c.accentPrimary,
+    },
+
+    reviewBtnText: {
+      color: c.white,
+      fontSize: 14,
+      fontWeight: "700",
+    },
+
     payBtn: {
       flexDirection: "row",
       alignItems: "center",
@@ -675,6 +646,7 @@ function createStyles(c: TC, theme: "light" | "dark") {
 const OrderItemComponent = ({ item }: { item: Return_Type }) => {
   const { t } = useTranslation();
   const { colors: Colors, theme } = useTheme();
+  const router = useRouter();
 
   const data = item;
 
@@ -773,6 +745,13 @@ const OrderItemComponent = ({ item }: { item: Return_Type }) => {
   );
 
   const isConfirmed = firstBlock?.block_booking_status === "confirmed";
+
+  const canReview = data.blocks.some((block) => {
+    const threeDayAgo = new Date().getTime() - REVIEW_WINDOW_MS;
+    const now = new Date().getTime();
+
+    return block.block_booking_status === "confirmed" && now > threeDayAgo;
+  });
 
   const dataDetails = useMemo(
     () => ({
@@ -1088,6 +1067,25 @@ const OrderItemComponent = ({ item }: { item: Return_Type }) => {
                     </TouchableOpacity>
                   )}
 
+                  {canReview && (
+                    <TouchableOpacity
+                      style={S.reviewBtn}
+                      activeOpacity={0.8}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/review/inner_review",
+                          params: {
+                            zaalId: data.zaal_ID,
+                            transactionId: data._id,
+                          },
+                        })
+                      }
+                    >
+                      <Feather name="star" size={16} color={Colors.white} />
+                      <Text style={S.reviewBtnText}>Write a review</Text>
+                    </TouchableOpacity>
+                  )}
+
                   <TouchableOpacity style={S.supportBtn} activeOpacity={0.8}>
                     <Feather
                       name="message-circle"
@@ -1165,115 +1163,3 @@ export const OrderItem = React.memo(OrderItemComponent, (prev, next) => {
     previous.blocks?.[0]?.current_player === current.blocks?.[0]?.current_player
   );
 });
-
-/* -------------------------------------------------------------------------- */
-/*                            BOOKING SKELETON                                */
-/* -------------------------------------------------------------------------- */
-
-export function BookingSkeleton({
-  width,
-  theme,
-}: {
-  width: number;
-  theme: "light" | "dark";
-}) {
-  const { colors: Colors } = useTheme();
-
-  const S = useMemo(
-    () => createStyles(Colors as unknown as TC, theme),
-    [Colors, theme],
-  );
-
-  const innerWidth = width - 64;
-
-  return (
-    <View
-      style={{
-        paddingVertical: 8,
-        paddingHorizontal: 16,
-      }}
-    >
-      <View style={S.cardShadow}>
-        <View style={S.card}>
-          <View
-            style={[
-              S.accentBar,
-              {
-                backgroundColor: Colors.surfaceHighest,
-              },
-            ]}
-          />
-
-          <View style={S.inner}>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginBottom: 14,
-              }}
-            >
-              <Shimmer width={112} height={26} radius={13} />
-
-              <Shimmer width={84} height={26} radius={13} />
-            </View>
-
-            <Shimmer width={innerWidth * 0.72} height={22} radius={6} />
-
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                marginTop: 8,
-                marginBottom: 16,
-              }}
-            >
-              <Shimmer width={12} height={12} radius={6} />
-
-              <Shimmer width={innerWidth * 0.38} height={12} radius={4} />
-            </View>
-
-            <View
-              style={{
-                height: 1,
-                backgroundColor: Colors.borderSubtle,
-                marginBottom: 14,
-              }}
-            />
-
-            {[0, 1].map((index) => (
-              <View
-                key={index}
-                style={{
-                  marginBottom: 14,
-                  gap: 8,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    gap: 8,
-                  }}
-                >
-                  <Shimmer width={innerWidth * 0.46} height={28} radius={6} />
-
-                  <Shimmer width={72} height={28} radius={6} />
-                </View>
-
-                <Shimmer width={innerWidth} height={4} radius={2} />
-              </View>
-            ))}
-
-            <View
-              style={{
-                marginTop: 6,
-              }}
-            >
-              <Shimmer width={innerWidth} height={46} radius={10} />
-            </View>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}

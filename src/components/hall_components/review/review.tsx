@@ -8,7 +8,6 @@ import {
   ScrollView,
 } from "react-native";
 import { Entypo } from "@expo/vector-icons";
-import { router } from "expo-router";
 import StarRating from "@/components/hall_components/review/star_rating";
 import { useTheme } from "@/context/theme_context";
 import AppText from "@/components/ui/app_text";
@@ -41,7 +40,6 @@ const STAR_FILTERS = ["All", 5, 4, 3, 2, 1] as const;
 const R2_PUBLIC_BASE_URL = process.env.EXPO_PUBLIC_IMAGE_URL;
 
 const SportHallReviewPage = ({
-  sport_hall_id,
   reviews,
   rating,
   count,
@@ -259,29 +257,7 @@ const SportHallReviewPage = ({
           ))}
         </View>
       </View>
-      <TouchableOpacity
-        onPress={() =>
-          router.push({
-            pathname: "/review/inner_review",
-            params: {
-              zaalId: sport_hall_id,
-              hallName: sport_hall_id, // Use the actual hall name if you have it
-              currentRating: String(rating),
-            },
-          })
-        }
-        style={{
-          backgroundColor: C.primary,
-          padding: 12,
-          borderRadius: 10,
-          alignItems: "center",
-          marginBottom: 12,
-        }}
-      >
-        <Text style={{ color: C.white, fontWeight: "600" }}>
-          Write a review
-        </Text>
-      </TouchableOpacity>
+
       {/* ── Filter chips ── */}
       <View style={styles.chipRow}>
         {STAR_FILTERS.map((item) => {

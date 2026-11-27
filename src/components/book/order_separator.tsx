@@ -12,10 +12,8 @@ import {
   Image,
   TouchableOpacity,
 } from "react-native";
-import {
-  BookingSkeleton,
-  OrderItem,
-} from "@/components/book/order_inside_list";
+import { OrderItem } from "@/components/book/order_inside_list";
+import { BookingSkeleton } from "@/components/book/skeleton/book_skeleton";
 import { useFocusEffect } from "expo-router";
 import { useTheme } from "@/context/theme_context";
 import * as SecureStorage from "expo-secure-store";
